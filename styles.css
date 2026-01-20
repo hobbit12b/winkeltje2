@@ -252,9 +252,19 @@ body{
   box-shadow: 0 12px 24px rgba(0,0,0,.08);
   display:grid;
   place-items:center;
-  padding:10px;
+  padding:8px;
 }
-.kbdBtn img{width:100%; height:100%; object-fit:contain}
+.kbdIcon{
+  width:100%;
+  height:100%;
+  display:block;
+  border-radius:12px;
+  background: url('assets/cijfercode.png') center / contain no-repeat;
+  /* Geen select of drag, voorkomt rare hover overlays in sommige browsers */
+  user-select:none;
+  -webkit-user-select:none;
+  -webkit-user-drag:none;
+}
 .kbdBtn:active{transform: translateY(1px)}
 .iconSquare{
   width:54px;
@@ -284,6 +294,38 @@ body{
 .videoWrap{position:relative; width:100%; height: 100%; min-height:240px; background:#111}
 video{width:100%; height:100%; object-fit:cover}
 .videoWrap video{transform:scaleX(-1)}
+
+/* Handmatige cijfercode invoer (toetsenbord als afbeelding) */
+.manualBody{padding: 14px}
+.manualTop{display:flex; justify-content:center; margin-bottom:10px}
+.manualEntered{
+  min-width: 120px;
+  text-align:center;
+  font-weight: 950;
+  font-size: 22px;
+  padding: 10px 14px;
+  border-radius: 16px;
+  border: 1px solid rgba(0,0,0,.10);
+  background: rgba(255,255,255,.85);
+}
+.manualPadImg{
+  width: min(360px, 86vw);
+  aspect-ratio: 1 / 1;
+  margin: 0 auto;
+  position: relative;
+  border-radius: 24px;
+  background: url('assets/cijfercode.png') center / contain no-repeat;
+}
+.padHit{
+  position:absolute;
+  transform: translate(-50%, -50%);
+  border:none;
+  background: transparent;
+  border-radius: 14px;
+  cursor:pointer;
+  padding:0;
+}
+.padHit:active{outline: none; transform: translate(-50%, -50%) scale(0.98)}
 .scanOverlay{
   position:absolute; inset:0;
   display:grid; place-items:center;
@@ -374,10 +416,10 @@ video{width:100%; height:100%; object-fit:cover}
   background: rgba(244,198,79,.20);
   font-weight:950;
 }
-.receiptList{flex:1; min-height:0; overflow:auto; display:flex; flex-direction:column; gap:10px; padding:10px 4px 8px}
+.receiptList{flex:1; min-height:0; overflow:auto; -webkit-overflow-scrolling: touch; display:flex; flex-direction:column; gap:10px; padding:10px 4px 8px}
 .receiptItem{
   display:grid;
-  grid-template-columns: 46px 54px 1fr auto 40px;
+  grid-template-columns: 46px 78px 54px 1fr auto 40px;
   gap:10px;
   align-items:center;
   padding:10px;
@@ -385,7 +427,6 @@ video{width:100%; height:100%; object-fit:cover}
   border-radius:18px;
   background: rgba(255,255,255,.74);
 }
-
 
 .receiptItem.isJustAdded{
   animation: receiptGlow 900ms ease-out;
@@ -405,6 +446,20 @@ video{width:100%; height:100%; object-fit:cover}
   font-size:18px;
 }
 .qtyPill:active{transform: translateY(1px)}
+
+.unitPill{
+  height:38px;
+  border-radius:999px;
+  padding:0 10px;
+  border:1px solid rgba(0,0,0,.10);
+  background: rgba(255,255,255,.78);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-weight:900;
+  font-size:14px;
+  white-space:nowrap;
+}
 .receiptThumb{width:54px; height:54px; border-radius:14px; overflow:hidden; border:1px solid var(--line); background:#fff}
 .receiptThumb img{width:100%; height:100%; object-fit:cover}
 .receiptName{margin:0; font-weight:950; font-size:15px; line-height:1.1}

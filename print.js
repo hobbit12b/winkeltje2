@@ -117,19 +117,18 @@ function renderCards(products){
       const qrSrc = `https://api.qrserver.com/v1/create-qr-code/?size=${px}x${px}&data=${encodeURIComponent(code)}`;
 
       const photoHtml = showPhoto ? `<img class="qrPhoto" src="${escapeAttr(p.photo)}" alt="" />` : '';
-      const badgeHtml = showPrice ? `<div class="qrBadge">${moneyTag(p.price)}</div>` : '';
+      // Prijs nooit op de QR zelf, anders kan de QR onleesbaar worden.
+      const priceHtml = showPrice ? `<div class="qrPrice">${moneyTag(p.price)}</div>` : '';
 
       cards.push(`
         <div class="qrCard" data-size="${escapeAttr(size)}">
           <div class="qrImgWrap">
             <img class="qrImg" data-qr="1" data-code="${escapeAttr(code)}" src="${qrSrc}" alt="QR code ${escapeAttr(code)}" />
-            ${badgeHtml}
           </div>
           <div class="qrMeta">
-            <div style="display:flex; align-items:center; justify-content:space-between; gap:10px">
-              <div>
-                <div class="qrName">${escapeHtml(code)}</div>
-              </div>
+            <div class="qrMetaRow">
+              <div class="qrName">${escapeHtml(code)}</div>
+              ${priceHtml}
               ${photoHtml}
             </div>
           </div>

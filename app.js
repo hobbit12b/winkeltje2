@@ -284,6 +284,10 @@ function money(n){
   return '€ ' + v.toFixed(v % 1 === 0 ? 0 : 2);
 }
 
+function moneyTag(n){
+  return money(n).replace('€ ', '€');
+}
+
 function cartTotal(){
   return (state.cartLines || []).reduce((sum, line) => {
     const p = state.products?.[line.code];
@@ -709,7 +713,7 @@ function startViewKid(){
         <img src="assets/scanner.png" alt="" />
       </button>
       <div class="scanMiniRow">
-        <button class="kbdBtn" id="manualBtn" aria-label="Code invoeren"><img src="assets/cijfercode.png" alt="" /></button>
+        <button class="kbdBtn" id="manualBtn" aria-label="Code invoeren"><span class="kbdIcon" aria-hidden="true"></span></button>
       </div>
     </div>
   `;
@@ -726,7 +730,7 @@ function scanningViewKid(){
       </div>
     </div>
     <div class="scanMiniRow" style="padding:12px 12px 4px">
-      <button class="kbdBtn" id="manualBtn" aria-label="Code invoeren"><img src="assets/cijfercode.png" alt="" /></button>
+      <button class="kbdBtn" id="manualBtn" aria-label="Code invoeren"><span class="kbdIcon" aria-hidden="true"></span></button>
     </div>
   `;
 }
@@ -782,10 +786,11 @@ function renderReceipt(){
     return `
       <div class="receiptItem" aria-label="Item">
         <button class="qtyPill" type="button" data-code="${escapeAttr(code)}" aria-label="Aantal">${qty}</button>
+        <div class="unitPill" aria-label="Stukprijs">x ${moneyTag(p.price)}</div>
         <div class="receiptThumb"><img src="${escapeAttr(p.photo)}" alt="" /></div>
         <div>
           <p class="receiptName kidtext">${escapeHtml(p.name)}</p>
-          <p class="receiptMeta kidtext">x ${money(p.price)} , ${escapeHtml(code)}</p>
+          <p class="receiptMeta kidtext">${escapeHtml(code)}</p>
         </div>
         <div class="receiptPrice">${money(lineTotal)}</div>
         <button class="receiptDel" type="button" data-del="${escapeAttr(code)}" aria-label="Verwijderen">
@@ -1213,46 +1218,65 @@ function openManualEntry(prefill = ''){
   const render = () => {
     const shown = entered || '…';
     modalCard.innerHTML = `
-      <div class="modalBody" style="padding:18px">
-        <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:12px">
-          <div style="display:flex; gap:10px; align-items:center">
-            <div style="width:56px; height:56px; border-radius:18px; border:1px solid rgba(0,0,0,.10); background:rgba(244,198,79,.22); display:grid; place-items:center; font-size:24px">⌨️</div>
-            <div style="font-weight:950; opacity:.85">${escapeHtml(shown)}</div>
-          </div>
-          <button class="iconSquare" id="manualClose" aria-label="Sluiten">✕</button>
+      <div class="modalBody manualBody">
+        <div class="manualTop">
+          <div class="manualEntered" aria-label="Ingevoerde code">${escapeHtml(shown)}</div>
         </div>
 
-        <div class="keypad" id="manualPad" style="gap:12px">
-          ${['1','2','3','4','5','6','7','8','9','Wis','0','OK'].map(k => `<button class="key" data-k="${k}">${k === 'Wis' ? '⌫' : (k === 'OK' ? '✓' : k)}</button>`).join('')}
+        <div class="manualPadImg" id="manualPadImg" aria-label="Toetsenbord">
+          <button class="padHit" data-k="CLOSE" aria-label="Sluiten" style="left:82%; top:14%; width:16%; height:16%"></button>
+
+          <button class="padHit" data-k="1" aria-label="1" style="left:18%; top:36%; width:24%; height:16%"></button>
+          <button class="padHit" data-k="2" aria-label="2" style="left:50%; top:36%; width:24%; height:16%"></button>
+          <button class="padHit" data-k="3" aria-label="3" style="left:82%; top:36%; width:24%; height:16%"></button>
+
+          <button class="padHit" data-k="4" aria-label="4" style="left:18%; top:54%; width:24%; height:16%"></button>
+          <button class="padHit" data-k="5" aria-label="5" style="left:50%; top:54%; width:24%; height:16%"></button>
+          <button class="padHit" data-k="6" aria-label="6" style="left:82%; top:54%; width:24%; height:16%"></button>
+
+          <button class="padHit" data-k="7" aria-label="7" style="left:18%; top:72%; width:24%; height:16%"></button>
+          <button class="padHit" data-k="8" aria-label="8" style="left:50%; top:72%; width:24%; height:16%"></button>
+          <button class="padHit" data-k="9" aria-label="9" style="left:82%; top:72%; width:24%; height:16%"></button>
+
+          <button class="padHit" data-k="Wis" aria-label="Wis" style="left:18%; top:90%; width:24%; height:16%"></button>
+          <button class="padHit" data-k="0" aria-label="0" style="left:50%; top:90%; width:24%; height:16%"></button>
+          <button class="padHit" data-k="OK" aria-label="Ok" style="left:82%; top:90%; width:24%; height:16%"></button>
         </div>
       </div>
     `;
 
-    $('#manualClose').onclick = () => closeModal();
-
-    $('#manualPad').onclick = (e) => {
-      const btn = e.target.closest('button');
-      if (!btn) return;
-      const k = btn.getAttribute('data-k');
-      if (k === 'Wis') {
-        entered = entered.slice(0, -1);
-        playClick();
-        render();
-        return;
-      }
-      if (k === 'OK') {
-        const code = entered.trim();
-        closeModal();
-        if (!code) return;
-        onScanned(code);
-        return;
-      }
-      if (/^[0-9]$/.test(k) && entered.length < 6) {
-        entered += k;
-        playClick();
-        render();
-      }
-    };
+    const pad = $('#manualPadImg');
+    if (pad) {
+      pad.onclick = (e) => {
+        const btn = e.target.closest('button');
+        if (!btn) return;
+        const k = btn.getAttribute('data-k');
+        if (!k) return;
+        if (k === 'CLOSE') {
+          playClick();
+          closeModal();
+          return;
+        }
+        if (k === 'Wis') {
+          entered = entered.slice(0, -1);
+          playClick();
+          render();
+          return;
+        }
+        if (k === 'OK') {
+          const code = entered.trim();
+          closeModal();
+          if (!code) return;
+          onScanned(code);
+          return;
+        }
+        if (/^[0-9]$/.test(k) && entered.length < 6) {
+          entered += k;
+          playClick();
+          render();
+        }
+      };
+    }
   };
 
   modalEl.classList.remove('hidden');

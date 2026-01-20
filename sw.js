@@ -1,4 +1,4 @@
-const CACHE = 'kleuterwinkel-v16';
+const CACHE = 'kleuterwinkel-v17';
 const ASSETS = [
   './',
   './index.html',
